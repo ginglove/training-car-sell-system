@@ -17,7 +17,7 @@ const SANDBOX_OTP = process.env.NEXT_PUBLIC_SANDBOX_OTP;
 const DEMO_ACCOUNTS = [
   { role: "ADMIN", email: "admin@autodealer.vn", name: "Nguyễn Văn Admin" },
   { role: "MANAGER", email: "manager.hn@autodealer.vn", name: "Trần Thị Manager HN" },
-  { role: "SALE", email: "sale1@autodealer.vn", name: "Phạm Văn Sale HN 1" },
+  { role: "SALE", email: "sale2@autodealer.vn", name: "Hoàng Thị Sale HN 2" },
   { role: "CUSTOMER", email: "customer1@gmail.com", name: "Nguyễn Văn Tuấn" },
 ];
 
