@@ -20,7 +20,7 @@ Hệ thống cung cấp **3 cách** để Tester mở và tương tác với Swa
 ## 2. Thông Tin Tài Khoản Mẫu (Test Personas) & Sandbox OTP
 
 Tất cả tài khoản trong hệ thống đều dùng chung mật khẩu mặc định: **`Admin@123`**  
-Mã OTP Sandbox cho mọi số điện thoại: **`888888`**
+Mã OTP Sandbox cho mọi số điện thoại: **`888888`** (trên môi trường production, chỉ hoạt động khi đã cấu hình `MOCK_OTP_CODE`)
 
 | STT | Role | Họ và Tên | Email / Username | Số Điện Thoại | Phạm Vi (Scope) & Thẩm Quyền |
 | :-: | :--- | :--- | :--- | :--- | :--- |

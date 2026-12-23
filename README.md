@@ -133,7 +133,7 @@ Detailed guide is available in [`VERCEL_NEON_DEPLOYMENT_GUIDE.md`](./VERCEL_NEON
    - `AUTH_SECRET` & `NEXTAUTH_SECRET`: Random 64-char secret
    - `AUTH_TRUST_HOST`: `true`
    - `KMS_SECRET_KEY`: 32+ char key for AES-256 PII encryption
-   - `MOCK_OTP_CODE`: `888888`
+   - `MOCK_OTP_CODE`: `888888` (training/sandbox only: anyone with this code can access any account. Leave unset for real data; OTP login, sign-up and password reset are then disabled)
    - `MOCK_GATEWAY_SECRET`: `gw_sec_prod_99887766554433221100aabbccddeeff`
    - `MOCK_BANK_API_KEY`: `bank_api_key_prod_123456789`
 4. Click **Deploy**.

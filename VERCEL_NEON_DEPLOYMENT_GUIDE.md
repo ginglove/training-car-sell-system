@@ -99,7 +99,7 @@ npm run db:seed
 | `NEXTAUTH_URL` | Production | `https://your-project-name.vercel.app` (or custom domain) |
 | `AUTH_TRUST_HOST` | Production, Preview, Dev | `true` |
 | `KMS_SECRET_KEY` | Production, Preview, Dev | 32+ char key for AES-256 PII encryption |
-| `MOCK_OTP_CODE` | Production, Preview, Dev | `888888` |
+| `MOCK_OTP_CODE` | Production, Preview, Dev | `888888` (training/sandbox only: anyone with this code can access any account. Leave unset for real data; OTP login, sign-up and password reset are then disabled) |
 | `MOCK_GATEWAY_SECRET` | Production, Preview, Dev | `gw_sec_prod_99887766554433221100aabbccddeeff` |
 | `MOCK_BANK_API_KEY` | Production, Preview, Dev | `bank_api_key_prod_123456789` |
 | `NODE_ENV` | Production, Preview | `production` |
@@ -167,11 +167,11 @@ Verify core flows on your Vercel URL (`https://your-project.vercel.app`):
    - Complete checkout with Mock Bank Transfer or QR Pay.
    - Verify confirmation screen at `/checkout/result`.
 4. **CRM & Lead Management**:
-   - Visit `/crm` to verify leads assigned to sales consultants.
+   - Visit `/portal/crm` to verify leads assigned to sales consultants.
 5. **Inventory & Transfers**:
-   - Visit `/inventory` to check showroom quotas and VIN allocations.
+   - Visit `/portal/inventory` to check showroom quotas and VIN allocations.
 6. **Audit Logs & KMS Decryption**:
-   - Navigate to `/audit-logs`.
+   - Navigate to `/portal/audit-logs`.
    - Test decrypting masked CCCD / PII data to verify KMS AES-256 decryption.
 
 ---

@@ -17,6 +17,7 @@ export async function POST(request: NextRequest) {
     }
 
     const result = sendMockOTP(phone);
+    if (!result.success) return apiError(result.message, 503, "ERR_UI_005");
     return apiSuccess(result);
   } catch (error: any) {
     return apiError(error.message || "Internal server error", 500);

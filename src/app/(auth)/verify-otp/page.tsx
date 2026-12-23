@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
+const SANDBOX_OTP = process.env.NEXT_PUBLIC_SANDBOX_OTP;
+
 function VerifyOtpContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -67,13 +69,13 @@ function VerifyOtpContent() {
 
     setLoading(true);
     try {
-      if (otpCode === "888888") {
+      if (SANDBOX_OTP && otpCode === SANDBOX_OTP) {
         setSuccess("Xác thực OTP thành công!");
         setTimeout(() => {
           router.push(redirect);
         }, 1000);
       } else {
-        setError("Mã OTP không đúng (Sandbox mã đúng: 888888)");
+        setError(`Mã OTP không đúng${SANDBOX_OTP ? ` (Sandbox mã đúng: ${SANDBOX_OTP})` : ""}`);
       }
     } catch {
       setError("Lỗi xác thực OTP");
@@ -117,11 +119,11 @@ function VerifyOtpContent() {
 
             <div className="space-y-2 text-center">
               <Label htmlFor="otpInput" className="text-xs text-muted-foreground">
-                Nhập mã 6 chữ số (Sandbox code: <strong className="text-primary">888888</strong>)
+                Nhập mã 6 chữ số{SANDBOX_OTP && <> (Sandbox code: <strong className="text-primary">{SANDBOX_OTP}</strong>)</>}
               </Label>
               <Input
                 id="otpInput"
-                placeholder="888888"
+                placeholder={SANDBOX_OTP || "------"}
                 maxLength={6}
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value)}

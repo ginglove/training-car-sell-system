@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { readSession } from "@/lib/auth/session-token";
 
 const protectedRoutes = ["/portal", "/profile", "/orders", "/checkout", "/test-drive"];
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const origin = request.headers.get("origin") || "*";
 
@@ -37,20 +38,23 @@ export function middleware(request: NextRequest) {
     return response;
   }
 
-  // 2. Protect browser portal & customer routes
+  // 2. Someone already signed in must log out before signing in again
+  if (pathname === "/login") {
+    if (!(await readSession(request))) return NextResponse.next();
+    const target = request.nextUrl.searchParams.get("redirect") || "";
+    // Same-site paths only, and never back to /login
+    const isSafe = /^\/(?![/\\])/.test(target) && !target.startsWith("/login");
+    return NextResponse.redirect(new URL(isSafe ? target : "/catalog", request.url));
+  }
+
+  // 3. Protect browser portal & customer routes
   const isProtectedRoute = protectedRoutes.some((route) => pathname.startsWith(route));
 
   if (!isProtectedRoute) {
     return NextResponse.next();
   }
 
-  const hasSessionCookie =
-    request.cookies.has("authjs.session-token") ||
-    request.cookies.has("__Secure-authjs.session-token") ||
-    request.cookies.has("next-auth.session-token") ||
-    request.cookies.has("__Secure-next-auth.session-token");
-
-  if (!hasSessionCookie) {
+  if (!(await readSession(request))) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("redirect", pathname);
     return NextResponse.redirect(loginUrl);
