@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { users, customerProfiles } from "@/lib/db/schema";
-import { eq, or } from "drizzle-orm";
+import { eq, or, sql } from "drizzle-orm";
 import hashPassword from "bcryptjs";
 import { sandboxOTPHint, verifyMockOTP } from "@/lib/mock/otp";
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { fullName, email, phone, password, otpCode } = body;
+    const { fullName, phone, password, otpCode } = body;
+    const email = String(body.email ?? "").trim().toLowerCase();
 
     if (!fullName || !email || !phone || !password || !otpCode) {
       return NextResponse.json(
@@ -62,7 +63,7 @@ export async function POST(req: Request) {
     }
 
     // Check duplicate
-    const existingUser = await db.select().from(users).where(or(eq(users.email, email), eq(users.phone, phone))).limit(1);
+    const existingUser = await db.select().from(users).where(or(sql`lower(${users.email}) = ${email}`, eq(users.phone, phone))).limit(1);
 
     if (existingUser.length > 0) {
       return NextResponse.json(

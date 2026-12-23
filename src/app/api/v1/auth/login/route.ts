@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
-import { eq, or } from "drizzle-orm";
+import { eq } from "drizzle-orm";
+import { findUserByIdentity } from "@/lib/auth/find-user";
 import { compare } from "bcryptjs";
 import { encode } from "next-auth/jwt";
 import { ALL_SESSION_COOKIES, AUTH_SECRET, sessionCookieName } from "@/lib/auth/session-token";
@@ -28,11 +29,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const [user] = await db
-      .select()
-      .from(users)
-      .where(or(eq(users.email, identity), eq(users.phone, identity)))
-      .limit(1);
+    const user = await findUserByIdentity(identity);
 
     if (!user || !user.isActive) {
       return loginFailed("ERR_UI_003", "Tài khoản không tồn tại hoặc đã bị vô hiệu hóa", 401);
@@ -124,10 +121,10 @@ export async function POST(req: Request) {
     res.cookies.set(cookieName, token, cookieOptions);
 
     return res;
-  } catch (err: any) {
+  } catch (err) {
     console.error("Login API Error:", err);
     return NextResponse.json(
-      { success: false, error: { code: "ERR_SERVER", message: err.message || "Lỗi máy chủ nội bộ" } },
+      { success: false, error: { code: "ERR_SERVER", message: "Hệ thống đang gặp sự cố. Vui lòng thử lại sau." } },
       { status: 500 }
     );
   }

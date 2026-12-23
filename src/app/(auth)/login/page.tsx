@@ -21,6 +21,24 @@ const DEMO_ACCOUNTS = [
   { role: "CUSTOMER", email: "customer1@gmail.com", name: "Nguyễn Văn Tuấn" },
 ];
 
+/** `notFound` is shown when no active account matches. */
+function loginErrorMessage(result: { error?: string; code?: string }, notFound: string) {
+  // Anything other than CredentialsSignin is a server or configuration failure
+  if (result.error !== "CredentialsSignin") {
+    return "Hệ thống đang gặp sự cố, chưa thể kiểm tra đăng nhập. Vui lòng thử lại sau.";
+  }
+  switch (result.code) {
+    case "ERR_UI_003":
+      return "Sai thông tin đăng nhập. Mật khẩu không chính xác.";
+    case "ERR_UI_004":
+      return "Tài khoản tạm thời bị khóa 30 phút do nhập sai mật khẩu quá 5 lần.";
+    case "ERR_UI_005":
+      return `Mã OTP không hợp lệ hoặc đã hết hạn${SANDBOX_OTP ? ` (Sandbox: ${SANDBOX_OTP})` : ""}.`;
+    default:
+      return notFound;
+  }
+}
+
 function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -87,13 +105,7 @@ function LoginContent() {
     setLoading(false);
 
     if (result?.error) {
-      const errorMap: Record<string, string> = {
-        ERR_UI_003: "Sai thông tin đăng nhập. Mật khẩu không chính xác.",
-        ERR_UI_004: "Tài khoản tạm thời bị khóa 30 phút do nhập sai mật khẩu quá 5 lần.",
-        CredentialsSignin: "Sai thông tin đăng nhập. Mật khẩu hoặc Email/SĐT không đúng.",
-      };
-      const errorMsg = errorMap[result.code] || errorMap.CredentialsSignin;
-      setError(errorMsg);
+      setError(loginErrorMessage(result, "Sai thông tin đăng nhập. Mật khẩu hoặc Email/SĐT không đúng."));
     } else {
       router.push(redirect);
       router.refresh();
@@ -164,13 +176,7 @@ function LoginContent() {
     setLoading(false);
 
     if (result?.error) {
-      if (result.code === "ERR_UI_005") {
-        setError(`Mã OTP không hợp lệ hoặc đã hết hạn${SANDBOX_OTP ? ` (Sandbox: ${SANDBOX_OTP})` : ""}.`);
-      } else if (result.code === "ERR_UI_004") {
-        setError("Tài khoản tạm thời bị khóa 30 phút do đăng nhập sai quá nhiều lần.");
-      } else {
-        setError("Số điện thoại chưa được đăng ký trong hệ thống hoặc không chính xác.");
-      }
+      setError(loginErrorMessage(result, "Số điện thoại chưa được đăng ký trong hệ thống hoặc không chính xác."));
     } else {
       router.push(redirect);
       router.refresh();

@@ -3,7 +3,8 @@ import Credentials from "next-auth/providers/credentials";
 import { compare } from "bcryptjs";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
-import { eq, or } from "drizzle-orm";
+import { eq } from "drizzle-orm";
+import { findUserByIdentity } from "@/lib/auth/find-user";
 import { AUTH_SECRET } from "@/lib/auth/session-token";
 import { verifyMockOTP } from "@/lib/mock/otp";
 
@@ -30,19 +31,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       async authorize(credentials: any) {
         if (!credentials?.identity) return null;
 
-        const identity = credentials.identity as string;
+        const identity = credentials.identity;
         const mode = credentials.mode as string;
 
-        const [user] = await db
-          .select()
-          .from(users)
-          .where(
-            or(
-              eq(users.email, identity),
-              eq(users.phone, identity)
-            )
-          )
-          .limit(1);
+        const user = await findUserByIdentity(identity);
 
         if (!user || !user.isActive) return null;
 
