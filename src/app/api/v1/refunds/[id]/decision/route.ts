@@ -33,6 +33,19 @@ export async function POST(
 
     if (!refund) return apiError("Refund request not found", 404);
 
+    // Managers may only decide on refunds for orders at their own showroom
+    if (role === "MANAGER") {
+      const [order] = await db
+        .select({ showroomId: orders.showroomId })
+        .from(orders)
+        .where(eq(orders.id, refund.orderId))
+        .limit(1);
+
+      if (!token.showroomId || order?.showroomId !== token.showroomId) {
+        return apiError("Yêu cầu hoàn cọc không thuộc showroom của bạn", 403);
+      }
+    }
+
     const oldStatus = refund.status;
 
     // Manager can approve PENDING_MANAGER -> PENDING_ADMIN or REJECTED

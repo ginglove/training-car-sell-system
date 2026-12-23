@@ -905,7 +905,7 @@ paths["/api/v1/refunds/{id}/decision"] = {
         "summary": "Two-Tier Refund Approval Decision (MANAGER / ADMIN)",
         "security": [{ "sessionAuth": [] }, { "bearerAuth": [] }],
         "description": """**Two-Tier Governance Approval Workflow:**
-1. **Showroom MANAGER**: Can approve `PENDING_MANAGER` -> `PENDING_ADMIN`, or mark `REJECTED`.
+1. **Showroom MANAGER**: Can approve `PENDING_MANAGER` -> `PENDING_ADMIN`, or mark `REJECTED`. Only for orders at their own showroom, otherwise `403`.
 2. **Super ADMIN**: Can approve `PENDING_ADMIN` -> `COMPLETED`, which updates the Order status to `REFUNDED`. Or mark `REJECTED`.""",
         "parameters": [
             { "name": "id", "in": "path", "required": True, "schema": { "type": "string", "format": "uuid" } }
