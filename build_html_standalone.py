@@ -545,9 +545,9 @@ html_template = """<!DOCTYPE html>
             </tr>
             <tr>
               <td><span class="badge badge-sale">SALE</span></td>
-              <td>Phạm Văn Sale HN 1</td>
-              <td><span class="copy-chip" onclick="copyText('sale1@autodealer.vn')">sale1@autodealer.vn 📋</span></td>
-              <td><span class="copy-chip" onclick="copyText('0900000004')">0900000004 📋</span></td>
+              <td>Hoàng Thị Sale HN 2</td>
+              <td><span class="copy-chip" onclick="copyText('sale2@autodealer.vn')">sale2@autodealer.vn 📋</span></td>
+              <td><span class="copy-chip" onclick="copyText('0900000005')">0900000005 📋</span></td>
               <td><span class="copy-chip" onclick="copyText('Admin@123')">Admin@123 📋</span></td>
               <td>Quản lý Leads CRM, đặt lịch lái thử, gửi PayLink cho khách</td>
             </tr>

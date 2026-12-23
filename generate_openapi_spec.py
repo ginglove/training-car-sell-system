@@ -25,7 +25,7 @@ This documentation is designed specifically for **QA Engineers, Testers, and Dev
 | **ADMIN** | `admin@autodealer.vn` | `0900000001` | System Wide (Full Permissions) |
 | **MANAGER (HN)** | `manager.hn@autodealer.vn` | `0900000002` | Showroom Cầu Giấy - Hà Nội |
 | **MANAGER (HCM)** | `manager.hcm@autodealer.vn` | `0900000003` | Showroom Quận 7 - TP.HCM |
-| **SALE (HN)** | `sale1@autodealer.vn` | `0900000004` | Showroom Cầu Giấy (Assigned Leads) |
+| **SALE (HN)** | `sale2@autodealer.vn` | `0900000005` | Showroom Cầu Giấy (Assigned Leads) |
 | **SALE (HCM)** | `sale3@autodealer.vn` | `0900000006` | Showroom Quận 7 (Assigned Leads) |
 | **CUSTOMER** | `customer1@gmail.com` | `0912345678` | Retail Customer Portal |
 | **CUSTOMER** | `customer2@gmail.com` | `0988776655` | Retail Customer Portal |

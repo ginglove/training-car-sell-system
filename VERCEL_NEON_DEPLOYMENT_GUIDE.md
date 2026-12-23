@@ -68,7 +68,7 @@ npm run db:seed
 > - **Super Admin**: `admin@autodealer.vn` / `Admin@123`
 > - **Manager (HN)**: `manager.hn@autodealer.vn` / `Admin@123`
 > - **Manager (HCM)**: `manager.hcm@autodealer.vn` / `Admin@123`
-> - **Sales Consultant**: `sale1@autodealer.vn` / `Admin@123`
+> - **Sales Consultant**: `sale2@autodealer.vn` / `Admin@123`
 > - **Customer Account**: `customer1@gmail.com` / `Admin@123`
 
 ---
