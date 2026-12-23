@@ -1,13 +1,22 @@
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { compare } from "bcryptjs";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { eq, or } from "drizzle-orm";
+import { AUTH_SECRET } from "@/lib/auth/session-token";
 import { verifyMockOTP } from "@/lib/mock/otp";
 
+/** Auth.js only passes `code` to the browser for CredentialsSignin errors. */
+class LoginError extends CredentialsSignin {
+  constructor(code: string) {
+    super(code);
+    this.code = code;
+  }
+}
+
 export const { handlers, signIn, signOut, auth } = NextAuth({
-  secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "autodealer-secret-key-production-2026",
+  secret: AUTH_SECRET,
   providers: [
     Credentials({
       id: "credentials",
@@ -38,13 +47,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         if (!user || !user.isActive) return null;
 
         if (user.lockedUntil && new Date(user.lockedUntil) > new Date()) {
-          throw new Error("ERR_UI_004");
+          throw new LoginError("ERR_UI_004");
         }
 
         if (mode === "otp") {
           const otp = credentials.otp as string;
           if (!verifyMockOTP(otp)) {
-            throw new Error("ERR_UI_005");
+            throw new LoginError("ERR_UI_005");
           }
         } else {
           const password = credentials.password as string;
@@ -63,7 +72,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
               })
               .where(eq(users.id, user.id));
 
-            throw new Error("ERR_UI_003");
+            throw new LoginError("ERR_UI_003");
           }
         }
 

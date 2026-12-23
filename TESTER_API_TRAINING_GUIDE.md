@@ -20,7 +20,7 @@ Hệ thống cung cấp **3 cách** để Tester mở và tương tác với Swa
 ## 2. Thông Tin Tài Khoản Mẫu (Test Personas) & Sandbox OTP
 
 Tất cả tài khoản trong hệ thống đều dùng chung mật khẩu mặc định: **`Admin@123`**  
-Mã OTP Sandbox cho mọi số điện thoại: **`888888`**
+Mã OTP Sandbox cho mọi số điện thoại: **`888888`** (trên môi trường production, chỉ hoạt động khi đã cấu hình `MOCK_OTP_CODE`)
 
 | STT | Role | Họ và Tên | Email / Username | Số Điện Thoại | Phạm Vi (Scope) & Thẩm Quyền |
 | :-: | :--- | :--- | :--- | :--- | :--- |
@@ -113,8 +113,9 @@ Nguyên nhân là do bạn đang nhấp đúp mở file `public/swagger.html` tr
 | 19 | Quyết định vay Mock | `/api/v1/mock/bank-decision` | `POST` | ✅ | ✅ | ✅ | ✅ (Sandbox) |
 | 20 | Gửi định giá xe cũ | `/api/v1/trade-in/submit` | `POST` | ✅ | ✅ | ✅ | ✅ |
 | 21 | Cập nhật Trade-in | `/api/v1/trade-in/{id}/status` | `PATCH` | ✅ | ✅ | ✅ | ❌ (403) |
-| 22 | Xin hoàn cọc | `/api/v1/refunds/request` | `POST` | ✅ | ✅ | ✅ | ✅ |
-| 23 | Duyệt hoàn cọc | `/api/v1/refunds/{id}/decision` | `POST` | ✅ (Tier 2) | ✅ (Tier 1) | ❌ (403) | ❌ (403) |
+| 22 | Xin hoàn cọc | `/api/v1/refunds/request` | `POST` | ✅ | ✅ | ✅ | ✅ (Đơn của mình) |
+| 22b | Danh sách hoàn cọc | `/api/v1/refunds/request` | `GET` | ✅ (Tất cả) | ✅ (Showroom của mình) | ❌ (403) | ❌ (403) |
+| 23 | Duyệt hoàn cọc | `/api/v1/refunds/{id}/decision` | `POST` | ✅ (Tier 2) | ✅ (Tier 1, showroom của mình) | ❌ (403) | ❌ (403) |
 | 24 | Tồn kho VIN | `/api/v1/inventory/vehicles` | `GET` | ✅ | ✅ | ✅ (Showroom) | ❌ (403) |
 | 25 | Khóa giữ VIN 24h | `/api/v1/inventory/manual-vin-hold` | `POST` | ✅ | ✅ | ❌ (403) | ❌ (403) |
 | 26 | Danh sách chuyển kho | `/api/v1/inventory/transfers` | `GET` | ✅ | ✅ | ❌ (403) | ❌ (403) |

@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
+const SANDBOX_OTP = process.env.NEXT_PUBLIC_SANDBOX_OTP;
+
 export default function RegisterPage() {
   const router = useRouter();
 
@@ -260,7 +262,7 @@ export default function RegisterPage() {
               <div className="flex gap-2">
                 <Input
                   id="otpCode"
-                  placeholder="888888"
+                  placeholder={SANDBOX_OTP || "------"}
                   maxLength={6}
                   value={otpCode}
                   onChange={(e) => setOtpCode(e.target.value)}
@@ -277,9 +279,11 @@ export default function RegisterPage() {
                   {countdown > 0 ? `${countdown}s` : "Gửi mã OTP"}
                 </Button>
               </div>
-              <p className="text-[11px] text-muted-foreground">
-                Môi trường Sandbox OTP cố định: <span className="font-mono font-bold text-primary">888888</span>
-              </p>
+              {SANDBOX_OTP && (
+                <p className="text-[11px] text-muted-foreground">
+                  Môi trường Sandbox OTP cố định: <span className="font-mono font-bold text-primary">{SANDBOX_OTP}</span>
+                </p>
+              )}
             </div>
 
             <div className="flex items-start gap-2 pt-1 text-xs">

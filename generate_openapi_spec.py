@@ -854,13 +854,26 @@ Any invalid state transition triggers `ERR_UI_090`.""",
 
 # 9. REFUNDS
 paths["/api/v1/refunds/request"] = {
+    "get": {
+        "tags": ["9. Refunds Management"],
+        "summary": "List Refund Requests (MANAGER / ADMIN)",
+        "security": [{ "sessionAuth": [] }, { "bearerAuth": [] }],
+        "description": """Lists refund requests, newest first, with `orderCode` and `requestedByName`.
+**ADMIN** sees every request. **MANAGER** sees only requests for orders at their own showroom.""",
+        "responses": {
+            "200": { "description": "List of refund requests" },
+            "401": { "description": "Not logged in" },
+            "403": { "description": "Role is not MANAGER or ADMIN" }
+        }
+    },
     "post": {
         "tags": ["9. Refunds Management"],
         "summary": "Submit Deposit Refund Request",
         "security": [{ "sessionAuth": [] }, { "bearerAuth": [] }],
         "description": """Requests deposit refund (e.g. buyer failed bank loan or withdrawn).
 If reason is loan rejection, `bankRejectionProofUrl` is mandatory (`ERR_UI_070`).
-Initial status is set to `PENDING_MANAGER`.""",
+Initial status is set to `PENDING_MANAGER`.
+A CUSTOMER can only request a refund on their own order, otherwise `403`. Staff can request on a customer's behalf.""",
         "requestBody": {
             "required": True,
             "content": {
@@ -893,8 +906,10 @@ paths["/api/v1/refunds/{id}/decision"] = {
         "summary": "Two-Tier Refund Approval Decision (MANAGER / ADMIN)",
         "security": [{ "sessionAuth": [] }, { "bearerAuth": [] }],
         "description": """**Two-Tier Governance Approval Workflow:**
-1. **Showroom MANAGER**: Can approve `PENDING_MANAGER` -> `PENDING_ADMIN`, or mark `REJECTED`.
-2. **Super ADMIN**: Can approve `PENDING_ADMIN` -> `COMPLETED`, which updates the Order status to `REFUNDED`. Or mark `REJECTED`.""",
+1. **Showroom MANAGER**: Can approve `PENDING_MANAGER` -> `PENDING_ADMIN`, or mark `REJECTED`. Only for orders at their own showroom, otherwise `403`.
+2. **Super ADMIN**: Can approve `PENDING_ADMIN` -> `COMPLETED`, which updates the Order status to `REFUNDED`. Or mark `REJECTED`.
+
+Rejecting at either tier returns the Order to `DEPOSIT_PAID`.""",
         "parameters": [
             { "name": "id", "in": "path", "required": True, "schema": { "type": "string", "format": "uuid" } }
         ],

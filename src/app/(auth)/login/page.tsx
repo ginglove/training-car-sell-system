@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, Suspense } from "react";
-import { signIn } from "next-auth/react";
+import { signIn, signOut } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Car, Eye, EyeOff, Lock, Phone, Mail, ArrowLeft, UserCheck, KeyRound, CheckCircle2, AlertCircle, X } from "lucide-react";
@@ -11,6 +11,8 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+
+const SANDBOX_OTP = process.env.NEXT_PUBLIC_SANDBOX_OTP;
 
 const DEMO_ACCOUNTS = [
   { role: "ADMIN", email: "admin@autodealer.vn", name: "Nguyễn Văn Admin" },
@@ -80,6 +82,8 @@ function LoginContent() {
       redirect: false,
     });
 
+    // A failed login must not leave an earlier session active
+    if (result?.error) await signOut({ redirect: false });
     setLoading(false);
 
     if (result?.error) {
@@ -88,11 +92,7 @@ function LoginContent() {
         ERR_UI_004: "Tài khoản tạm thời bị khóa 30 phút do nhập sai mật khẩu quá 5 lần.",
         CredentialsSignin: "Sai thông tin đăng nhập. Mật khẩu hoặc Email/SĐT không đúng.",
       };
-      const errorMsg = errorMap[result.error] || (
-        result.error.includes("ERR_UI_004")
-          ? "Tài khoản tạm thời bị khóa 30 phút do nhập sai mật khẩu quá 5 lần."
-          : "Sai thông tin đăng nhập. Mật khẩu hoặc Email/SĐT không đúng."
-      );
+      const errorMsg = errorMap[result.code] || errorMap.CredentialsSignin;
       setError(errorMsg);
     } else {
       router.push(redirect);
@@ -160,12 +160,13 @@ function LoginContent() {
       redirect: false,
     });
 
+    if (result?.error) await signOut({ redirect: false });
     setLoading(false);
 
     if (result?.error) {
-      if (result.error === "ERR_UI_005") {
-        setError("Mã OTP không hợp lệ hoặc đã hết hạn (Sandbox: 888888).");
-      } else if (result.error === "ERR_UI_004") {
+      if (result.code === "ERR_UI_005") {
+        setError(`Mã OTP không hợp lệ hoặc đã hết hạn${SANDBOX_OTP ? ` (Sandbox: ${SANDBOX_OTP})` : ""}.`);
+      } else if (result.code === "ERR_UI_004") {
         setError("Tài khoản tạm thời bị khóa 30 phút do đăng nhập sai quá nhiều lần.");
       } else {
         setError("Số điện thoại chưa được đăng ký trong hệ thống hoặc không chính xác.");
@@ -193,7 +194,7 @@ function LoginContent() {
       if (data.success) {
         setResetOtpSent(true);
         setResetCountdown(60);
-        setResetMsg({ type: "success", text: "Mã OTP khôi phục mật khẩu đã gửi (Sandbox: 888888)" });
+        setResetMsg({ type: "success", text: `Mã OTP khôi phục mật khẩu đã gửi${SANDBOX_OTP ? ` (Sandbox: ${SANDBOX_OTP})` : ""}` });
         const timer = setInterval(() => {
           setResetCountdown((prev) => {
             if (prev <= 1) {
@@ -391,7 +392,7 @@ function LoginContent() {
                       <Label htmlFor="otpCode">Nhập mã OTP 6 chữ số</Label>
                       <Input
                         id="otpCode"
-                        placeholder="888888"
+                        placeholder={SANDBOX_OTP || "------"}
                         maxLength={6}
                         value={otpCode}
                         onChange={(e) => setOtpCode(e.target.value)}
@@ -420,9 +421,12 @@ function LoginContent() {
                     </Button>
                   </>
                 )}
-                <p className="text-xs text-muted-foreground text-center">
-                  Sandbox: Mã OTP cố định là 888888
-                </p>
+                {!otpSent && error && <p className="text-sm text-destructive font-medium">{error}</p>}
+                {SANDBOX_OTP && (
+                  <p className="text-xs text-muted-foreground text-center">
+                    Sandbox: Mã OTP cố định là {SANDBOX_OTP}
+                  </p>
+                )}
               </form>
             </TabsContent>
           </Tabs>
@@ -452,7 +456,7 @@ function LoginContent() {
                 Quen mat khau tai khoan
               </CardTitle>
               <CardDescription>
-                Nhap Email/SĐT de nhan ma khoi phuc mat khau qua SMS OTP (Mock Sandbox: 888888)
+                Nhap Email/SĐT de nhan ma khoi phuc mat khau qua SMS OTP{SANDBOX_OTP && ` (Mock Sandbox: ${SANDBOX_OTP})`}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -490,7 +494,7 @@ function LoginContent() {
                   <div className="space-y-2">
                     <Label>Ma OTP 6 chu so</Label>
                     <Input
-                      placeholder="888888"
+                      placeholder={SANDBOX_OTP || "------"}
                       maxLength={6}
                       value={resetOtpCode}
                       onChange={(e) => setResetOtpCode(e.target.value)}

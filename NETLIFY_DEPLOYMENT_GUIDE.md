@@ -82,7 +82,7 @@ In **Netlify Dashboard** -> **Site Settings** -> **Environment Variables** (or v
 | `NEXTAUTH_URL` | `https://<your-site-name>.netlify.app` |
 | `AUTH_TRUST_HOST` | `true` |
 | `KMS_SECRET_KEY` | 32+ char secret key for PII encryption (AES-256-GCM) |
-| `MOCK_OTP_CODE` | `888888` |
+| `MOCK_OTP_CODE` | `888888` (training/sandbox only: anyone with this code can access any account. Leave unset for real data; OTP login, sign-up and password reset are then disabled) |
 | `MOCK_GATEWAY_SECRET` | `gw_sec_prod_99887766554433221100` |
 | `MOCK_BANK_API_KEY` | `bank_api_key_prod_123456789` |
 | `NODE_ENV` | `production` |

@@ -4,7 +4,17 @@ import { users } from "@/lib/db/schema";
 import { eq, or } from "drizzle-orm";
 import { compare } from "bcryptjs";
 import { encode } from "next-auth/jwt";
-import { verifyMockOTP } from "@/lib/mock/otp";
+import { ALL_SESSION_COOKIES, AUTH_SECRET, sessionCookieName } from "@/lib/auth/session-token";
+import { sandboxOTPHint, verifyMockOTP } from "@/lib/mock/otp";
+
+/** Rejects the login and ends any earlier session in this browser. */
+function loginFailed(code: string, message: string, status: number) {
+  const res = NextResponse.json({ success: false, error: { code, message } }, { status });
+  for (const name of ALL_SESSION_COOKIES) {
+    res.cookies.set(name, "", { path: "/", maxAge: 0, httpOnly: true, sameSite: "lax", secure: name.startsWith("__Secure-") });
+  }
+  return res;
+}
 
 export async function POST(req: Request) {
   try {
@@ -25,25 +35,16 @@ export async function POST(req: Request) {
       .limit(1);
 
     if (!user || !user.isActive) {
-      return NextResponse.json(
-        { success: false, error: { code: "ERR_UI_003", message: "Tài khoản không tồn tại hoặc đã bị vô hiệu hóa" } },
-        { status: 401 }
-      );
+      return loginFailed("ERR_UI_003", "Tài khoản không tồn tại hoặc đã bị vô hiệu hóa", 401);
     }
 
     if (user.lockedUntil && new Date(user.lockedUntil) > new Date()) {
-      return NextResponse.json(
-        { success: false, error: { code: "ERR_UI_004", message: "Tài khoản bị tạm khóa 30 phút do nhập sai quá 5 lần" } },
-        { status: 401 }
-      );
+      return loginFailed("ERR_UI_004", "Tài khoản bị tạm khóa 30 phút do nhập sai quá 5 lần", 401);
     }
 
     if (mode === "otp") {
       if (!otp || !verifyMockOTP(otp)) {
-        return NextResponse.json(
-          { success: false, error: { code: "ERR_UI_005", message: "Mã OTP không hợp lệ hoặc đã hết hạn (Sandbox code: 888888)" } },
-          { status: 400 }
-        );
+        return loginFailed("ERR_UI_005", `Mã OTP không hợp lệ hoặc đã hết hạn${sandboxOTPHint()}`, 400);
       }
     } else {
       if (!password) {
@@ -64,10 +65,7 @@ export async function POST(req: Request) {
           })
           .where(eq(users.id, user.id));
 
-        return NextResponse.json(
-          { success: false, error: { code: "ERR_UI_003", message: "Mật khẩu không chính xác" } },
-          { status: 401 }
-        );
+        return loginFailed("ERR_UI_003", "Mật khẩu không chính xác", 401);
       }
     }
 
@@ -77,9 +75,7 @@ export async function POST(req: Request) {
       .set({ failedLoginAttempts: 0, lockedUntil: null })
       .where(eq(users.id, user.id));
 
-    const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "autodealer-secret-key-production-2026";
-    const isProduction = process.env.NODE_ENV === "production";
-    const salt = isProduction ? "__Secure-authjs.session-token" : "authjs.session-token";
+    const cookieName = sessionCookieName(req);
 
     const sessionPayload = {
       sub: user.id,
@@ -92,8 +88,8 @@ export async function POST(req: Request) {
 
     const token = await encode({
       token: sessionPayload,
-      secret,
-      salt,
+      secret: AUTH_SECRET,
+      salt: cookieName,
       maxAge: 24 * 60 * 60,
     });
 
@@ -121,12 +117,11 @@ export async function POST(req: Request) {
       httpOnly: true,
       sameSite: "lax" as const,
       path: "/",
-      secure: isProduction,
+      secure: cookieName.startsWith("__Secure-"),
       maxAge: 24 * 60 * 60,
     };
 
-    res.cookies.set("authjs.session-token", token, cookieOptions);
-    res.cookies.set("next-auth.session-token", token, cookieOptions);
+    res.cookies.set(cookieName, token, cookieOptions);
 
     return res;
   } catch (err: any) {

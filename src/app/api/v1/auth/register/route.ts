@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { users, customerProfiles } from "@/lib/db/schema";
 import { eq, or } from "drizzle-orm";
 import hashPassword from "bcryptjs";
+import { sandboxOTPHint, verifyMockOTP } from "@/lib/mock/otp";
 
 export async function POST(req: Request) {
   try {
@@ -52,10 +53,10 @@ export async function POST(req: Request) {
       );
     }
 
-    // 5. OTP check (C1.5 Fix: Sandbox code 888888)
-    if (otpCode !== "888888") {
+    // 5. OTP check (C1.5 Fix: sandbox code only)
+    if (!verifyMockOTP(otpCode)) {
       return NextResponse.json(
-        { success: false, error: { code: "ERR_REG_002", message: "Mã OTP không đúng hoặc đã hết hạn (Sandbox code: 888888)" } },
+        { success: false, error: { code: "ERR_REG_002", message: `Mã OTP không đúng hoặc đã hết hạn${sandboxOTPHint()}` } },
         { status: 400 }
       );
     }

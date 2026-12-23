@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { getToken } from "next-auth/jwt";
+import { readSession } from "@/lib/auth/session-token";
 import { db } from "@/lib/db";
 import { tradeInRequests, auditLogs } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
@@ -18,7 +18,7 @@ export async function PATCH(
   { params }: { params: { id: string } }
 ) {
   try {
-    const token = await getToken({ req });
+    const token = await readSession(req);
     if (!token?.sub) return apiError("Unauthorized", 401);
 
     const role = token.role as string;

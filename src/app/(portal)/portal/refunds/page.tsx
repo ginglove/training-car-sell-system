@@ -41,6 +41,7 @@ export default function RefundsPage() {
   const [selectedRefund, setSelectedRefund] = useState<any>(null);
   const [overrideReason, setOverrideReason] = useState("");
   const [processing, setProcessing] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     fetchRefunds();
@@ -51,9 +52,9 @@ export default function RefundsPage() {
       const res = await fetch("/api/v1/refunds/request");
       const data = await res.json();
       if (data.success) setRefunds(data.data || []);
+      else setError("Không tải được danh sách hoàn cọc: " + data.error);
     } catch {
-      // API might not support GET yet, use empty
-      setRefunds([]);
+      setError("Lỗi kết nối máy chủ khi tải danh sách hoàn cọc");
     } finally {
       setLoading(false);
     }
@@ -61,6 +62,7 @@ export default function RefundsPage() {
 
   async function handleDecision(refundId: string, decision: "APPROVED" | "REJECTED") {
     setProcessing(true);
+    setError("");
     try {
       const res = await fetch(`/api/v1/refunds/${refundId}/decision`, {
         method: "POST",
@@ -72,7 +74,11 @@ export default function RefundsPage() {
         fetchRefunds();
         setSelectedRefund(null);
         setOverrideReason("");
+      } else {
+        setError("Không xử lý được yêu cầu: " + data.error);
       }
+    } catch {
+      setError("Lỗi kết nối máy chủ khi xử lý yêu cầu");
     } finally {
       setProcessing(false);
     }
@@ -101,6 +107,10 @@ export default function RefundsPage() {
           </Badge>
         </div>
       </div>
+
+      {error && (
+        <p role="alert" className="mb-4 text-sm text-destructive font-medium">{error}</p>
+      )}
 
       {/* Stats Cards */}
       <div className="grid grid-cols-4 gap-4 mb-6">
@@ -155,6 +165,7 @@ export default function RefundsPage() {
                 <thead>
                   <tr className="border-b">
                     <th className="text-left py-3 px-2">Mã hoàn cọc</th>
+                    <th className="text-left py-3 px-2">Đơn hàng</th>
                     <th className="text-left py-3 px-2">Số tiền</th>
                     <th className="text-left py-3 px-2">Lý do</th>
                     <th className="text-left py-3 px-2">Ngân hàng</th>
@@ -167,6 +178,7 @@ export default function RefundsPage() {
                   {refunds.map((refund) => (
                     <tr key={refund.id} className="border-b hover:bg-muted/50">
                       <td className="py-3 px-2 font-mono text-xs">{refund.refundCode}</td>
+                      <td className="py-3 px-2 font-mono text-xs">{refund.orderCode}</td>
                       <td className="py-3 px-2 font-semibold">{formatVND(refund.refundAmount)}</td>
                       <td className="py-3 px-2">{refund.refundReasonType?.replace(/_/g, " ")}</td>
                       <td className="py-3 px-2">{refund.bankName}</td>
@@ -193,6 +205,7 @@ export default function RefundsPage() {
                               <DialogTitle>Xử lý hoàn cọc {refund.refundCode}</DialogTitle>
                             </DialogHeader>
                             <div className="space-y-4">
+                              {error && <p className="text-sm text-destructive font-medium">{error}</p>}
                               <div className="grid grid-cols-2 gap-3 text-sm">
                                 <div>
                                   <p className="text-muted-foreground">Số tiền</p>

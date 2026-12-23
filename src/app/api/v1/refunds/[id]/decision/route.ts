@@ -1,8 +1,8 @@
 import { NextRequest } from "next/server";
-import { getToken } from "next-auth/jwt";
+import { readSession } from "@/lib/auth/session-token";
 import { db } from "@/lib/db";
 import { refundRequests, orders, auditLogs } from "@/lib/db/schema";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { apiSuccess, apiError } from "@/lib/utils/api-response";
 
 export async function POST(
@@ -10,7 +10,7 @@ export async function POST(
   { params }: { params: { id: string } }
 ) {
   try {
-    const token = await getToken({ req });
+    const token = await readSession(req);
     if (!token?.sub) return apiError("Unauthorized", 401);
 
     const role = token.role as string;
@@ -32,6 +32,19 @@ export async function POST(
       .limit(1);
 
     if (!refund) return apiError("Refund request not found", 404);
+
+    // Managers may only decide on refunds for orders at their own showroom
+    if (role === "MANAGER") {
+      const [order] = await db
+        .select({ showroomId: orders.showroomId })
+        .from(orders)
+        .where(eq(orders.id, refund.orderId))
+        .limit(1);
+
+      if (!token.showroomId || order?.showroomId !== token.showroomId) {
+        return apiError("Yêu cầu hoàn cọc không thuộc showroom của bạn", 403);
+      }
+    }
 
     const oldStatus = refund.status;
 
@@ -90,6 +103,14 @@ export async function POST(
           })
           .where(eq(refundRequests.id, params.id));
       }
+    }
+
+    // A rejected refund returns the order to its paid state so it can continue or be re-requested
+    if (decision === "REJECTED") {
+      await db
+        .update(orders)
+        .set({ status: "DEPOSIT_PAID", updatedAt: new Date() })
+        .where(and(eq(orders.id, refund.orderId), eq(orders.status, "REFUND_REQUESTED")));
     }
 
     // Audit log
