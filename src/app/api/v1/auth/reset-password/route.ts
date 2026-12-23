@@ -1,7 +1,8 @@
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
-import { eq, or } from "drizzle-orm";
+import { eq } from "drizzle-orm";
+import { findUserByIdentity } from "@/lib/auth/find-user";
 import { hash } from "bcryptjs";
 import { verifyMockOTP } from "@/lib/mock/otp";
 import { apiSuccess, apiError } from "@/lib/utils/api-response";
@@ -24,11 +25,7 @@ export async function POST(request: NextRequest) {
       return apiError("Mật khẩu tối thiểu 10 ký tự, gồm ít nhất 1 chữ hoa, 1 chữ thường, 1 số và 1 ký tự đặc biệt (@$!%*?&)", 400, "ERR_UI_002");
     }
 
-    const [user] = await db
-      .select()
-      .from(users)
-      .where(or(eq(users.email, identity), eq(users.phone, identity)))
-      .limit(1);
+    const user = await findUserByIdentity(identity);
 
     if (!user) {
       return apiError("Không tìm thấy tài khoản với Email/SĐT này", 404, "ERR_UI_003");
