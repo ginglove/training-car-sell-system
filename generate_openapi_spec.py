@@ -854,6 +854,18 @@ Any invalid state transition triggers `ERR_UI_090`.""",
 
 # 9. REFUNDS
 paths["/api/v1/refunds/request"] = {
+    "get": {
+        "tags": ["9. Refunds Management"],
+        "summary": "List Refund Requests (MANAGER / ADMIN)",
+        "security": [{ "sessionAuth": [] }, { "bearerAuth": [] }],
+        "description": """Lists refund requests, newest first, with `orderCode` and `requestedByName`.
+**ADMIN** sees every request. **MANAGER** sees only requests for orders at their own showroom.""",
+        "responses": {
+            "200": { "description": "List of refund requests" },
+            "401": { "description": "Not logged in" },
+            "403": { "description": "Role is not MANAGER or ADMIN" }
+        }
+    },
     "post": {
         "tags": ["9. Refunds Management"],
         "summary": "Submit Deposit Refund Request",

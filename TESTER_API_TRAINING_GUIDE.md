@@ -114,6 +114,7 @@ Nguyên nhân là do bạn đang nhấp đúp mở file `public/swagger.html` tr
 | 20 | Gửi định giá xe cũ | `/api/v1/trade-in/submit` | `POST` | ✅ | ✅ | ✅ | ✅ |
 | 21 | Cập nhật Trade-in | `/api/v1/trade-in/{id}/status` | `PATCH` | ✅ | ✅ | ✅ | ❌ (403) |
 | 22 | Xin hoàn cọc | `/api/v1/refunds/request` | `POST` | ✅ | ✅ | ✅ | ✅ |
+| 22b | Danh sách hoàn cọc | `/api/v1/refunds/request` | `GET` | ✅ (Tất cả) | ✅ (Showroom của mình) | ❌ (403) | ❌ (403) |
 | 23 | Duyệt hoàn cọc | `/api/v1/refunds/{id}/decision` | `POST` | ✅ (Tier 2) | ✅ (Tier 1) | ❌ (403) | ❌ (403) |
 | 24 | Tồn kho VIN | `/api/v1/inventory/vehicles` | `GET` | ✅ | ✅ | ✅ (Showroom) | ❌ (403) |
 | 25 | Khóa giữ VIN 24h | `/api/v1/inventory/manual-vin-hold` | `POST` | ✅ | ✅ | ❌ (403) | ❌ (403) |

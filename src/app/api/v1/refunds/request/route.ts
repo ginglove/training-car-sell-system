@@ -1,10 +1,39 @@
 import { NextRequest } from "next/server";
 import { readSession } from "@/lib/auth/session-token";
 import { db } from "@/lib/db";
-import { refundRequests, orders, payments } from "@/lib/db/schema";
-import { eq, and } from "drizzle-orm";
+import { refundRequests, orders, payments, users } from "@/lib/db/schema";
+import { eq, and, desc, getTableColumns } from "drizzle-orm";
 import { apiSuccess, apiError } from "@/lib/utils/api-response";
 import { v4 as uuid } from "uuid";
+
+/** Refund requests to review: ADMIN sees all, MANAGER only their own showroom. */
+export async function GET(req: NextRequest) {
+  try {
+    const token = await readSession(req);
+    if (!token?.sub) return apiError("Unauthorized", 401);
+    if (!["ADMIN", "MANAGER"].includes(token.role)) return apiError("Forbidden", 403);
+
+    // A manager without a showroom has nothing to review
+    if (token.role === "MANAGER" && !token.showroomId) return apiSuccess([]);
+
+    const refunds = await db
+      .select({
+        ...getTableColumns(refundRequests),
+        orderCode: orders.orderCode,
+        requestedByName: users.fullName,
+      })
+      .from(refundRequests)
+      .innerJoin(orders, eq(refundRequests.orderId, orders.id))
+      .innerJoin(users, eq(refundRequests.requestedBySale, users.id))
+      .where(token.role === "MANAGER" ? eq(orders.showroomId, token.showroomId) : undefined)
+      .orderBy(desc(refundRequests.createdAt));
+
+    return apiSuccess(refunds);
+  } catch (error) {
+    console.error("List refunds error:", error);
+    return apiError("Internal server error", 500);
+  }
+}
 
 export async function POST(req: NextRequest) {
   try {
