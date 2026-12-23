@@ -109,7 +109,7 @@ Running `npm run db:seed` initializes:
 | **Super Admin** | `admin@autodealer.vn` | `Admin@123` | Full system access & audit logs |
 | **Manager (Hà Nội)** | `manager.hn@autodealer.vn` | `Admin@123` | Showroom Cầu Giấy |
 | **Manager (HCM)** | `manager.hcm@autodealer.vn` | `Admin@123` | Showroom Quận 7 |
-| **Sales Consultant** | `sale1@autodealer.vn` | `Admin@123` | Sales lead & order management |
+| **Sales Consultant** | `sale2@autodealer.vn` | `Admin@123` | Sales lead & order management |
 | **Customer** | `customer1@gmail.com` | `Admin@123` | Portal booking, deposits, loan apps |
 
 ---

@@ -27,7 +27,7 @@ Mã OTP Sandbox cho mọi số điện thoại: **`888888`** (trên môi trườ
 | 1 | **ADMIN** | Nguyễn Văn Admin | `admin@autodealer.vn` | `0900000001` | Toàn quyền hệ thống, cấu hình trần chiết khấu, xem audit logs, giải mã PII CCCD |
 | 2 | **MANAGER** | Trần Thị Manager HN | `manager.hn@autodealer.vn` | `0900000002` | Quản lý Showroom Cầu Giấy (Duyệt cọc, giữ VIN 24h, điều chuyển kho) |
 | 3 | **MANAGER** | Lê Văn Manager HCM | `manager.hcm@autodealer.vn` | `0900000003` | Quản lý Showroom Quận 7 - TP.HCM |
-| 4 | **SALE** | Phạm Văn Sale HN 1 | `sale1@autodealer.vn` | `0900000004` | Quản lý Leads CRM showroom Cầu Giấy, đặt lịch lái thử, gửi Paylink |
+| 4 | **SALE** | Hoàng Thị Sale HN 2 | `sale2@autodealer.vn` | `0900000005` | Quản lý Leads CRM showroom Cầu Giấy, đặt lịch lái thử, gửi Paylink |
 | 5 | **SALE** | Vũ Văn Sale HCM | `sale3@autodealer.vn` | `0900000006` | Quản lý Leads CRM showroom Quận 7 |
 | 6 | **CUSTOMER** | Nguyễn Văn Tuấn | `customer1@gmail.com` | `0912345678` | Khách mua xe: đặt cọc xe, nộp hồ sơ vay ngân hàng, đổi xe cũ |
 | 7 | **CUSTOMER** | Trần Thị Minh Hương | `customer2@gmail.com` | `0988776655` | Khách mua xe mới |
