@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { getToken } from "next-auth/jwt";
+import { readSession } from "@/lib/auth/session-token";
 import { db } from "@/lib/db";
 import { loanApplications, orders, auditLogs } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
@@ -8,7 +8,7 @@ import { simulateBankDecision, type BankDecision } from "@/lib/mock/bank-decisio
 
 export async function POST(req: NextRequest) {
   try {
-    const token = await getToken({ req });
+    const token = await readSession(req);
     if (!token?.sub) return apiError("Unauthorized", 401);
 
     // Simulate network latency for mock bank API Sandbox

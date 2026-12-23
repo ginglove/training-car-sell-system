@@ -4,7 +4,7 @@ import { users } from "@/lib/db/schema";
 import { eq, or } from "drizzle-orm";
 import { compare } from "bcryptjs";
 import { encode } from "next-auth/jwt";
-import { ALL_SESSION_COOKIES, AUTH_SECRET } from "@/lib/auth/session-token";
+import { ALL_SESSION_COOKIES, AUTH_SECRET, sessionCookieName } from "@/lib/auth/session-token";
 import { sandboxOTPHint, verifyMockOTP } from "@/lib/mock/otp";
 
 /** Rejects the login and ends any earlier session in this browser. */
@@ -75,8 +75,7 @@ export async function POST(req: Request) {
       .set({ failedLoginAttempts: 0, lockedUntil: null })
       .where(eq(users.id, user.id));
 
-    const isProduction = process.env.NODE_ENV === "production";
-    const salt = isProduction ? "__Secure-authjs.session-token" : "authjs.session-token";
+    const cookieName = sessionCookieName(req);
 
     const sessionPayload = {
       sub: user.id,
@@ -90,7 +89,7 @@ export async function POST(req: Request) {
     const token = await encode({
       token: sessionPayload,
       secret: AUTH_SECRET,
-      salt,
+      salt: cookieName,
       maxAge: 24 * 60 * 60,
     });
 
@@ -118,12 +117,11 @@ export async function POST(req: Request) {
       httpOnly: true,
       sameSite: "lax" as const,
       path: "/",
-      secure: isProduction,
+      secure: cookieName.startsWith("__Secure-"),
       maxAge: 24 * 60 * 60,
     };
 
-    res.cookies.set("authjs.session-token", token, cookieOptions);
-    res.cookies.set("next-auth.session-token", token, cookieOptions);
+    res.cookies.set(cookieName, token, cookieOptions);
 
     return res;
   } catch (err: any) {

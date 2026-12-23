@@ -1,4 +1,4 @@
-import { getToken } from "next-auth/jwt";
+import { decode, getToken } from "next-auth/jwt";
 import type { NextRequest } from "next/server";
 
 // Edge-safe: imported by the middleware, so keep database code out of this file.
@@ -15,9 +15,28 @@ export const ALL_SESSION_COOKIES = [
   "next-auth.session-token",
 ];
 
-/** Returns the decoded session only if the cookie is genuine and not expired. */
+/** The cookie name Auth.js uses for this request; it also salts the token. */
+export function sessionCookieName(req: Request): string {
+  const siteUrl = process.env.AUTH_URL || process.env.NEXTAUTH_URL;
+  const protocol = siteUrl
+    ? new URL(siteUrl).protocol
+    : req.headers.get("x-forwarded-proto")?.split(",")[0].trim() || new URL(req.url).protocol;
+  return protocol.startsWith("https") ? SESSION_COOKIES[0] : SESSION_COOKIES[1];
+}
+
+/**
+ * Returns the decoded session only if the token is genuine and not expired.
+ * An explicit `Authorization: Bearer` token takes priority over the cookie.
+ */
 export async function readSession(req: NextRequest) {
+  const bearer = req.headers.get("authorization")?.match(/^Bearer\s+(\S+)$/i)?.[1];
+
   for (const cookieName of SESSION_COOKIES) {
+    if (bearer) {
+      const token = await decode({ token: bearer, secret: AUTH_SECRET, salt: cookieName }).catch(() => null);
+      if (token?.sub) return token;
+      continue;
+    }
     if (!req.cookies.getAll().some((c) => c.name.startsWith(cookieName))) continue;
     const token = await getToken({ req, cookieName, secret: AUTH_SECRET });
     if (token?.sub) return token;

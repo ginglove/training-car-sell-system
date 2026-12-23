@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { getToken } from "next-auth/jwt";
+import { readSession } from "@/lib/auth/session-token";
 import { db } from "@/lib/db";
 import { refundRequests, orders, payments } from "@/lib/db/schema";
 import { eq, and } from "drizzle-orm";
@@ -8,7 +8,7 @@ import { v4 as uuid } from "uuid";
 
 export async function POST(req: NextRequest) {
   try {
-    const token = await getToken({ req });
+    const token = await readSession(req);
     if (!token?.sub) return apiError("Unauthorized", 401);
 
     const body = await req.json();
