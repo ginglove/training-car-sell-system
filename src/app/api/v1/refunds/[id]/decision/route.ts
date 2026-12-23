@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { readSession } from "@/lib/auth/session-token";
 import { db } from "@/lib/db";
 import { refundRequests, orders, auditLogs } from "@/lib/db/schema";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { apiSuccess, apiError } from "@/lib/utils/api-response";
 
 export async function POST(
@@ -103,6 +103,14 @@ export async function POST(
           })
           .where(eq(refundRequests.id, params.id));
       }
+    }
+
+    // A rejected refund returns the order to its paid state so it can continue or be re-requested
+    if (decision === "REJECTED") {
+      await db
+        .update(orders)
+        .set({ status: "DEPOSIT_PAID", updatedAt: new Date() })
+        .where(and(eq(orders.id, refund.orderId), eq(orders.status, "REFUND_REQUESTED")));
     }
 
     // Audit log

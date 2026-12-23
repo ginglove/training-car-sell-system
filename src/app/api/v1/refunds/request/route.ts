@@ -64,6 +64,12 @@ export async function POST(req: NextRequest) {
 
     if (!order) return apiError("Order not found", 404);
 
+    // Customers may only request a refund on their own order; staff act on a customer's behalf
+    const isStaff = ["SALE", "MANAGER", "ADMIN"].includes(token.role);
+    if (!isStaff && order.customerId !== token.sub) {
+      return apiError("Đơn hàng này không thuộc tài khoản của bạn", 403);
+    }
+
     if (!["BANK_REJECTED", "DEPOSIT_PAID"].includes(order.status)) {
       return apiError("Order is not eligible for refund", 400);
     }
